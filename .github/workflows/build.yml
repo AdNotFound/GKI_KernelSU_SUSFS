@@ -378,6 +378,7 @@ jobs:
           variant: ${{ inputs.variant }}
 
       - name: TB710FU Extra Configs (MGLRU + ZRAM + BBR)
+        if: inputs.kernel_version == '6.1'
         shell: bash
         working-directory: ${{ github.workspace }}/kernel/common
         run: |
