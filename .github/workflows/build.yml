@@ -377,6 +377,14 @@ jobs:
           sublevel: ${{ steps.extract.outputs.sublevel }}
           variant: ${{ inputs.variant }}
 
+      - name: TB710FU Extra Configs (MGLRU + ZRAM + BBR)
+        shell: bash
+        working-directory: ${{ github.workspace }}/kernel/common
+        run: |
+          python3 "${{ github.workspace }}/.github/scripts/append_fragment.py" \
+            "${{ github.workspace }}/.github/fragments/tb710fu.fragment" \
+            --dest wild_defconfig.fragment --label tb710fu
+
       # ON by default, and it is free on 5.15+. Measured against the branch
       # defconfigs: android13-5.15, android14-6.1, android15-6.6 and
       # android16-6.12 already carry BPF_SYSCALL, FUSE_FS, FUSE_BPF and
