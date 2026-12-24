@@ -365,6 +365,22 @@ jobs:
         with:
           kernel_version: ${{ inputs.kernel_version }}
 
+      - name: Apply Standby Power Patches (5.10)
+        if: inputs.kernel_version == '5.10'
+        shell: bash
+        working-directory: ${{ github.workspace }}/kernel/common
+        run: |
+          set -euo pipefail
+          patch -p1 --forward < "${{ github.workspace }}/kernel_patches/common/minimise_wakeup_time.patch"
+          patch -p1 --forward < "${{ github.workspace }}/kernel_patches/common/reduce_pci_pme_wakeups.patch"
+          FILE="drivers/base/power/wakeup.c"
+          if grep -q "^void pm_system_wakeup(void)" "$FILE"; then
+            if sed -n '/^void pm_system_wakeup(void)/,/^}/p' "$FILE" | grep -q 'suspend_abort_fs_sync();'; then
+              sed -i '/^void pm_system_wakeup(void)/,/^}/{ /suspend_abort_fs_sync();/d }' "$FILE"
+            fi
+          fi
+          patch -p1 -F3 --forward < "${{ github.workspace }}/kernel_patches/common/avoid_extra_s2idle_wake_attempts.patch"
+
       - name: Setup Misc Configs
         # Gateable now: this is a baseline, not a requirement. Features that do need
         # overlayfs or tmpfs xattr carry those configs in their own fragments.
