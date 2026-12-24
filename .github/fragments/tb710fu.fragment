@@ -1,0 +1,12 @@
+# TB710FU (6.1.128-android14-11) extra configs
+# MGLRU
+CONFIG_LRU_GEN=y
+CONFIG_LRU_GEN_ENABLED=y
+# ZRAM: lz4 default, zstd built in as optional
+CONFIG_ZRAM_DEF_COMP_LZ4=y
+CONFIG_CRYPTO_ZSTD=y
+CONFIG_ZSTD_COMPRESS=y
+CONFIG_ZSTD_DECOMPRESS=y
+# BBR default (also set by the Networking fragment; pinned here on purpose)
+CONFIG_DEFAULT_BBR=y
+CONFIG_DEFAULT_TCP_CONG="bbr"
