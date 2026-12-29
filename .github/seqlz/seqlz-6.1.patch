@@ -1,0 +1,75 @@
+diff -ruN a/crypto/Kconfig b/crypto/Kconfig
+--- a/crypto/Kconfig	2026-12-29 15:57:12.290390483 +0000
++++ b/crypto/Kconfig	2026-12-29 15:57:12.337431515 +0000
+@@ -1251,6 +1251,15 @@
+ 
+ 	  See https://github.com/plauth/lib842 for further information.
+ 
++config CRYPTO_SEQLZ
++	tristate "Seqlz"
++	select CRYPTO_ALGAPI
++	select CRYPTO_ACOMP2
++	help
++	  Seqlz compression algorithm: an LZ format for single 4 KiB
++	  blocks, aimed at zram. Compresses close to zstd at close to
++	  lz4 speed. Only usable with 4 KiB pages.
++
+ config CRYPTO_LZ4
+ 	tristate "LZ4"
+ 	select CRYPTO_ALGAPI
+diff -ruN a/crypto/Makefile b/crypto/Makefile
+--- a/crypto/Makefile	2026-12-29 15:57:12.292190141 +0000
++++ b/crypto/Makefile	2026-12-29 15:57:12.337682160 +0000
+@@ -161,6 +161,8 @@
+ obj-$(CONFIG_CRYPTO_AUTHENC) += authenc.o authencesn.o
+ obj-$(CONFIG_CRYPTO_LZO) += lzo.o lzo-rle.o
+ obj-$(CONFIG_CRYPTO_LZ4) += lz4.o
++obj-$(CONFIG_CRYPTO_SEQLZ) += seqlz.o
++seqlz-y := seqlz_crypto.o seqlz_codes.o seqlz_compress.o seqlz_compress_literals.o seqlz_decompress.o seqlz_decompress_literals.o seqlz_lengths.o
+ obj-$(CONFIG_CRYPTO_LZ4HC) += lz4hc.o
+ obj-$(CONFIG_CRYPTO_XXHASH) += xxhash_generic.o
+ obj-$(CONFIG_CRYPTO_842) += 842.o
+diff -ruN a/drivers/block/zram/Kconfig b/drivers/block/zram/Kconfig
+--- a/drivers/block/zram/Kconfig	2026-12-29 15:57:12.293823931 +0000
++++ b/drivers/block/zram/Kconfig	2026-12-29 15:57:12.337903232 +0000
+@@ -2,7 +2,7 @@
+ config ZRAM
+ 	tristate "Compressed RAM block device support"
+ 	depends on BLOCK && SYSFS && MMU
+-	depends on CRYPTO_LZO || CRYPTO_ZSTD || CRYPTO_LZ4 || CRYPTO_LZ4HC || CRYPTO_842
++	depends on CRYPTO_LZO || CRYPTO_ZSTD || CRYPTO_LZ4 || CRYPTO_LZ4HC || CRYPTO_842 || CRYPTO_SEQLZ
+ 	select ZSMALLOC
+ 	help
+ 	  Creates virtual block devices called /dev/zramX (X = 0, 1, ...).
+@@ -32,6 +32,10 @@
+ 	bool "lz4"
+ 	depends on CRYPTO_LZ4
+ 
++config ZRAM_DEF_COMP_SEQLZ
++	bool "seqlz"
++	depends on CRYPTO_SEQLZ
++
+ config ZRAM_DEF_COMP_LZO
+ 	bool "lzo"
+ 	depends on CRYPTO_LZO
+@@ -51,6 +55,7 @@
+ 	default "lzo-rle" if ZRAM_DEF_COMP_LZORLE
+ 	default "zstd" if ZRAM_DEF_COMP_ZSTD
+ 	default "lz4" if ZRAM_DEF_COMP_LZ4
++	default "seqlz" if ZRAM_DEF_COMP_SEQLZ
+ 	default "lzo" if ZRAM_DEF_COMP_LZO
+ 	default "lz4hc" if ZRAM_DEF_COMP_LZ4HC
+ 	default "842" if ZRAM_DEF_COMP_842
+diff -ruN a/drivers/block/zram/zcomp.c b/drivers/block/zram/zcomp.c
+--- a/drivers/block/zram/zcomp.c	2026-12-29 15:57:12.295515297 +0000
++++ b/drivers/block/zram/zcomp.c	2026-12-29 15:57:12.337964093 +0000
+@@ -31,6 +31,9 @@
+ #if IS_ENABLED(CONFIG_CRYPTO_ZSTD)
+ 	"zstd",
+ #endif
++#if IS_ENABLED(CONFIG_CRYPTO_SEQLZ)
++	"seqlz",
++#endif
+ };
+ 
+ static void zcomp_strm_free(struct zcomp_strm *zstrm)

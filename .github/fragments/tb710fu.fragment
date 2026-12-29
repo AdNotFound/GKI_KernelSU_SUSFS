@@ -2,8 +2,9 @@
 # MGLRU
 CONFIG_LRU_GEN=y
 CONFIG_LRU_GEN_ENABLED=y
-# ZRAM: lz4 default, zstd built in as optional
-CONFIG_ZRAM_DEF_COMP_LZ4=y
+# ZRAM: seqlz (level 2) default, lz4/zstd built in as optional fallbacks
+CONFIG_CRYPTO_SEQLZ=y
+CONFIG_ZRAM_DEF_COMP_SEQLZ=y
 CONFIG_CRYPTO_ZSTD=y
 CONFIG_ZSTD_COMPRESS=y
 CONFIG_ZSTD_DECOMPRESS=y

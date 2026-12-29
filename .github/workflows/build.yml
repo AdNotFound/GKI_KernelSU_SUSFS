@@ -336,6 +336,27 @@ jobs:
           sublevel: ${{ steps.extract.outputs.sublevel }}
           variant: ${{ inputs.variant }}
 
+      # seqlz zram compressor (martinus/seqlz), TB710FU only: 6.1 zram
+      # selects compressors by crypto name, so this registers a crypto
+      # algorithm "seqlz" (level 2) instead of a new zram backend.
+      - name: TB710FU seqlz zram compressor
+        if: inputs.kernel_version == '6.1'
+        shell: bash
+        working-directory: ${{ github.workspace }}/kernel/common
+        run: |
+          set -euo pipefail
+          cp "${{ github.workspace }}/.github/seqlz/include/linux/seqlz.h" include/linux/seqlz.h
+          cp "${{ github.workspace }}/.github/seqlz/crypto/"seqlz*.c "${{ github.workspace }}/.github/seqlz/crypto/"seqlz*.h crypto/
+          if git apply --check "${{ github.workspace }}/.github/seqlz/seqlz-6.1.patch" 2>/dev/null; then
+            git apply "${{ github.workspace }}/.github/seqlz/seqlz-6.1.patch"
+          else
+            patch -p1 --forward < "${{ github.workspace }}/.github/seqlz/seqlz-6.1.patch"
+          fi
+          grep -q "config CRYPTO_SEQLZ" crypto/Kconfig
+          grep -q "ZRAM_DEF_COMP_SEQLZ" drivers/block/zram/Kconfig
+          grep -q '"seqlz"' drivers/block/zram/zcomp.c
+          echo "seqlz integrated"
+
       - name: TB710FU Extra Configs (MGLRU + ZRAM + BBR)
         if: inputs.kernel_version == '6.1'
         shell: bash
