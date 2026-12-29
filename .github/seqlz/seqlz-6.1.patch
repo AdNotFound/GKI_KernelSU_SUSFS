@@ -25,7 +25,7 @@ diff -ruN a/crypto/Makefile b/crypto/Makefile
  obj-$(CONFIG_CRYPTO_LZO) += lzo.o lzo-rle.o
  obj-$(CONFIG_CRYPTO_LZ4) += lz4.o
 +obj-$(CONFIG_CRYPTO_SEQLZ) += seqlz.o
-+seqlz-y := seqlz_crypto.o seqlz_codes.o seqlz_compress.o seqlz_compress_literals.o seqlz_decompress.o seqlz_decompress_literals.o seqlz_lengths.o
++seqlz-y := seqlz_crypto.o seqlz_codes.o seqlz_compress.o seqlz_compress_literals.o seqlz_decompress.o seqlz_decompress_literals.o seqlz_lengths.o seqlz_tables.o
  obj-$(CONFIG_CRYPTO_LZ4HC) += lz4hc.o
  obj-$(CONFIG_CRYPTO_XXHASH) += xxhash_generic.o
  obj-$(CONFIG_CRYPTO_842) += 842.o
