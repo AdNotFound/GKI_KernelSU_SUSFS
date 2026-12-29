@@ -8,7 +8,7 @@
 #include <linux/export.h>
 #include <linux/minmax.h>
 #include <linux/string.h>
-#include <linux/unaligned.h>
+#include <asm/unaligned.h>
 
 #include "seqlz.h"
 #include "seqlz_encoder.h"

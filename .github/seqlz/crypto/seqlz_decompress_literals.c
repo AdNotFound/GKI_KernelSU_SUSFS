@@ -7,7 +7,7 @@
 #include <linux/build_bug.h>
 #include <linux/compiler.h>
 #include <linux/minmax.h>
-#include <linux/unaligned.h>
+#include <asm/unaligned.h>
 
 #include "seqlz_internal.h"
 

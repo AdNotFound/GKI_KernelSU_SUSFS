@@ -9,7 +9,7 @@
 
 #include <linux/build_bug.h>
 #include <linux/string.h>
-#include <linux/unaligned.h>
+#include <asm/unaligned.h>
 
 #include "seqlz_internal.h"
 
